@@ -1,0 +1,35 @@
+services:
+  exam-lender:
+    build: .
+    image: exam-lender:local
+    container_name: exam-lender
+    restart: unless-stopped
+    expose:
+      - "8080"
+    environment:
+      EXAM_LENDER_DB: "/data/library.sqlite3"
+      EXAM_LENDER_UPLOAD_FOLDER: "/app/static/covers"
+      EXAM_LENDER_SECRET_KEY: "${EXAM_LENDER_SECRET_KEY:?set EXAM_LENDER_SECRET_KEY}"
+      EXAM_LENDER_ADMIN_PASSWORD: "${EXAM_LENDER_ADMIN_PASSWORD:?set EXAM_LENDER_ADMIN_PASSWORD}"
+      EXAM_LENDER_MODERATOR_PASSWORD: "${EXAM_LENDER_MODERATOR_PASSWORD:?set EXAM_LENDER_MODERATOR_PASSWORD}"
+      EXAM_LENDER_USER_PASSWORD: "${EXAM_LENDER_USER_PASSWORD:?set EXAM_LENDER_USER_PASSWORD}"
+      EXAM_LENDER_READER_PASSWORD: "${EXAM_LENDER_READER_PASSWORD:?set EXAM_LENDER_READER_PASSWORD}"
+      EXAM_LENDER_COOKIE_SECURE: "${EXAM_LENDER_COOKIE_SECURE:-0}"
+    volumes:
+      - exam-lender-data:/data
+      - exam-lender-covers:/app/static/covers
+
+  nginx:
+    image: nginx:1.29-alpine
+    container_name: exam-lender-nginx
+    restart: unless-stopped
+    depends_on:
+      - exam-lender
+    ports:
+      - "${EXAM_LENDER_PUBLIC_PORT:-18080}:80"
+    volumes:
+      - ./nginx/exam-lender.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  exam-lender-data:
+  exam-lender-covers:

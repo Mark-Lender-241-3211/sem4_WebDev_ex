@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+  <div class="book-detail">
+    <div class="book-cover">
+      {% if book.filename %}
+        <img src="{{ url_for('static', filename='covers/' ~ book.filename) }}" alt="Обложка книги {{ book.title }}">
+      {% endif %}
+    </div>
+    <div>
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+        <div>
+          <h1 class="h2 mb-2">{{ book.title }}</h1>
+          <div class="text-secondary">{{ book.author }}</div>
+        </div>
+        <div class="btn-group">
+          {% if g.user and g.role_name in ['administrator', 'moderator'] %}
+            <a class="btn btn-outline-secondary" href="{{ url_for('edit_book', book_id=book.id) }}">Редактирование</a>
+          {% endif %}
+          {% if g.user and g.role_name == 'administrator' %}
+            <button class="btn btn-outline-danger" type="button" data-bs-toggle="modal" data-bs-target="#deleteBook">Удалить</button>
+          {% endif %}
+        </div>
+      </div>
+
+      <dl class="row book-meta">
+        <dt class="col-sm-4">Год</dt><dd class="col-sm-8">{{ book.publication_year }}</dd>
+        <dt class="col-sm-4">Издательство</dt><dd class="col-sm-8">{{ book.publisher }}</dd>
+        <dt class="col-sm-4">Жанры</dt><dd class="col-sm-8">{{ book.genres }}</dd>
+        <dt class="col-sm-4">Объём</dt><dd class="col-sm-8">{{ book.page_count }} стр.</dd>
+        <dt class="col-sm-4">Средняя оценка пользователей</dt><dd class="col-sm-8">{{ book.average_rating if book.average_rating is not none else 'Нет оценок' }}</dd>
+        <dt class="col-sm-4">Количество рецензий</dt><dd class="col-sm-8">{{ book.review_count }}</dd>
+      </dl>
+    </div>
+  </div>
+
+  <section class="content-section">
+    <h2 class="h4">Описание</h2>
+    <div class="markdown-body">{{ description_html }}</div>
+  </section>
+
+  <section class="content-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h4 mb-0">Рецензии</h2>
+      {% if g.user and not user_review %}
+        <a class="btn btn-primary" href="{{ url_for('create_review', book_id=book.id) }}">Написать рецензию</a>
+      {% endif %}
+    </div>
+
+    {% for review in reviews %}
+      <article class="review-card">
+        <div class="d-flex justify-content-between gap-2">
+          <strong>{{ 'Ваша рецензия' if review.is_current_user else full_name(review) }}</strong>
+          <span class="badge text-bg-success">{{ rating_label(review.rating) }}</span>
+        </div>
+        <div class="small text-secondary mb-2">{{ review.created_at }}</div>
+        <div class="markdown-body">{{ review.text_html }}</div>
+      </article>
+    {% else %}
+      <div class="text-secondary">Рецензий пока нет.</div>
+    {% endfor %}
+  </section>
+
+  {% if g.user and g.role_name == 'administrator' %}
+    <div class="modal fade" id="deleteBook" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Удаление книги</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+          </div>
+          <div class="modal-body">Вы уверены, что хотите удалить книгу {{ book.title }}?</div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Нет</button>
+            <form method="post" action="{{ url_for('delete_book', book_id=book.id) }}">
+              <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-danger">Да</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+{% endblock %}

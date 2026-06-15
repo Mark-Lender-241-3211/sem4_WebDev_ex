@@ -1,0 +1,43 @@
+{% macro book_fields(form, genres, selected_genres, include_cover) %}
+  {% set selected = selected_genres | map('string') | list %}
+  <div class="row g-3">
+    <div class="col-12">
+      <label class="form-label" for="title">Название</label>
+      <input class="form-control" id="title" name="title" required value="{{ form.title | default('', true) }}">
+    </div>
+    <div class="col-12">
+      <label class="form-label" for="short_description">Краткое описание</label>
+      <textarea class="form-control markdown-editor" id="short_description" name="short_description">{{ form.short_description | default('', true) }}</textarea>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="publication_year">Год</label>
+      <input class="form-control" id="publication_year" name="publication_year" type="number" min="0" required value="{{ form.publication_year | default('', true) }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="publisher">Издательство</label>
+      <input class="form-control" id="publisher" name="publisher" required value="{{ form.publisher | default('', true) }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="author">Автор</label>
+      <input class="form-control" id="author" name="author" required value="{{ form.author | default('', true) }}">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label" for="page_count">Объём, страниц</label>
+      <input class="form-control" id="page_count" name="page_count" type="number" min="1" required value="{{ form.page_count | default('', true) }}">
+    </div>
+    <div class="col-md-8">
+      <label class="form-label" for="genre_ids">Жанры</label>
+      <select class="form-select" id="genre_ids" name="genre_ids" multiple required size="5">
+        {% for genre in genres %}
+          <option value="{{ genre.id }}" {% if genre.id|string in selected %}selected{% endif %}>{{ genre.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% if include_cover %}
+      <div class="col-12">
+        <label class="form-label" for="cover">Обложка</label>
+        <input class="form-control" id="cover" name="cover" type="file" accept="image/*" required>
+      </div>
+    {% endif %}
+  </div>
+{% endmacro %}

@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+{% from "macros/pagination.html" import render_pagination with context %}
+
+{% block title %}Книги{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h3 mb-0">Книги</h1>
+    </div>
+    {% if g.user and g.role_name == 'administrator' %}
+      <a class="btn btn-primary" href="{{ url_for('create_book') }}">Добавить книгу</a>
+    {% endif %}
+  </div>
+
+  <div class="home-highlights mb-4">
+    {% if popular_books %}
+      <section>
+        <h2 class="h5">Популярные книги</h2>
+        <div class="list-group">
+          {% for book in popular_books %}
+            <a class="list-group-item list-group-item-action highlight-book-link" href="{{ url_for('view_book', book_id=book.id) }}">
+              {% if book.cover_filename %}
+                <img class="highlight-book-cover" src="{{ url_for('static', filename='covers/' ~ book.cover_filename) }}" alt="Обложка книги {{ book.title }}">
+              {% endif %}
+              <span class="highlight-book-title">{{ book.title }}</span>
+              <span class="badge text-bg-secondary">{{ book.view_count }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+    {% if recent_books %}
+      <section>
+        <h2 class="h5">Недавно просмотренные книги</h2>
+        <div class="list-group">
+          {% for book in recent_books %}
+            <a class="list-group-item list-group-item-action highlight-book-link" href="{{ url_for('view_book', book_id=book.id) }}">
+              {% if book.cover_filename %}
+                <img class="highlight-book-cover" src="{{ url_for('static', filename='covers/' ~ book.cover_filename) }}" alt="Обложка книги {{ book.title }}">
+              {% endif %}
+              <span class="highlight-book-title">{{ book.title }}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </div>
+
+  <div class="catalog-grid">
+    {% for book in books %}
+      <article class="catalog-card">
+        <a class="catalog-cover-link" href="{{ url_for('view_book', book_id=book.id) }}" aria-label="Просмотр книги {{ book.title }}">
+          {% if book.cover_filename %}
+            <img class="catalog-cover" src="{{ url_for('static', filename='covers/' ~ book.cover_filename) }}" alt="Обложка книги {{ book.title }}">
+          {% endif %}
+        </a>
+        <div class="catalog-card-body">
+          <h2 class="catalog-title">
+            <a href="{{ url_for('view_book', book_id=book.id) }}">{{ book.title }}</a>
+          </h2>
+          <div class="catalog-genres">{{ book.genres }}</div>
+          <dl class="catalog-meta">
+            <div>
+              <dt>Год</dt>
+              <dd>{{ book.publication_year }}</dd>
+            </div>
+            <div>
+              <dt>Средняя оценка пользователей</dt>
+              <dd>{{ book.average_rating if book.average_rating is not none else 'Нет оценок' }}</dd>
+            </div>
+            <div>
+              <dt>Количество рецензий</dt>
+              <dd>{{ book.review_count }}</dd>
+            </div>
+          </dl>
+          <div class="catalog-actions">
+            <a class="btn btn-outline-primary btn-sm" href="{{ url_for('view_book', book_id=book.id) }}">Просмотр</a>
+            {% if g.user and g.role_name in ['administrator', 'moderator'] %}
+              <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('edit_book', book_id=book.id) }}">Редактирование</a>
+            {% endif %}
+            {% if g.user and g.role_name == 'administrator' %}
+              <button class="btn btn-outline-danger btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#deleteBook{{ book.id }}">Удалить</button>
+            {% endif %}
+          </div>
+        </div>
+      </article>
+    {% else %}
+      <div class="empty-state">Книги не найдены.</div>
+    {% endfor %}
+  </div>
+
+  {{ render_pagination(pagination) }}
+
+  {% for book in books %}
+    {% if g.user and g.role_name == 'administrator' %}
+      <div class="modal fade" id="deleteBook{{ book.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Удаление книги</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+            </div>
+            <div class="modal-body">Вы уверены, что хотите удалить книгу {{ book.title }}?</div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Нет</button>
+              <form method="post" action="{{ url_for('delete_book', book_id=book.id) }}">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger">Да</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+{% endblock %}

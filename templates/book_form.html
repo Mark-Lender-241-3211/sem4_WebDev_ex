@@ -1,0 +1,20 @@
+{% extends "layout.html" %}
+{% from "macros/book_form.html" import book_fields %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">{{ page_title }}</h1>
+    <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">К списку</a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" class="form-surface">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+    {{ book_fields(form, genres, selected_genres, include_cover) }}
+    <div class="d-flex gap-2 mt-4">
+      <button class="btn btn-primary" type="submit">Сохранить</button>
+      <a class="btn btn-outline-secondary" href="{{ url_for('index') }}">Отмена</a>
+    </div>
+  </form>
+{% endblock %}

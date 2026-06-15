@@ -1,0 +1,19 @@
+{% macro render_pagination(pagination, endpoint='index', page_param='page') %}
+  {% if pagination.pages > 1 %}
+    <nav aria-label="Пагинация">
+      <ul class="pagination">
+        <li class="page-item {% if pagination.page <= 1 %}disabled{% endif %}">
+          <a class="page-link" href="{{ page_url(endpoint, page_param, pagination.page - 1) }}">Назад</a>
+        </li>
+        {% for item in pagination.iter_pages %}
+          <li class="page-item {% if item == pagination.page %}active{% endif %}">
+            <a class="page-link" href="{{ page_url(endpoint, page_param, item) }}">{{ item }}</a>
+          </li>
+        {% endfor %}
+        <li class="page-item {% if pagination.page >= pagination.pages %}disabled{% endif %}">
+          <a class="page-link" href="{{ page_url(endpoint, page_param, pagination.page + 1) }}">Вперёд</a>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+{% endmacro %}

@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+{% from "macros/pagination.html" import render_pagination with context %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+  <h1 class="h3 mb-4">Статистика</h1>
+
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+      <a class="nav-link {% if active_tab == 'log' %}active{% endif %}" href="{{ url_for('statistics', tab='log') }}">Журнал действий пользователей</a>
+    </li>
+    <li class="nav-item">
+      <a class="nav-link {% if active_tab == 'views' %}active{% endif %}" href="{{ url_for('statistics', tab='views') }}">Статистика просмотра книг</a>
+    </li>
+  </ul>
+
+  {% if active_tab == 'log' %}
+    <div class="d-flex justify-content-end mb-3">
+      <a class="btn btn-outline-primary" href="{{ url_for('export_action_log') }}">Экспорт в CSV</a>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>ФИО пользователя</th>
+            <th>Название просмотренной книги</th>
+            <th>Дата и время просмотра</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in log_rows %}
+            <tr>
+              <td>{{ (log_pagination.page - 1) * log_pagination.per_page + loop.index }}</td>
+              <td>{{ full_name(row) if row.user_id else 'Неаутентифицированный пользователь' }}</td>
+              <td>{{ row.book_title }}</td>
+              <td>{{ row.viewed_at }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="4" class="text-center text-secondary py-5">Журнал пуст.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ render_pagination(log_pagination, 'statistics', 'log_page') }}
+  {% else %}
+    <form class="search-panel mb-3" method="get" action="{{ url_for('statistics') }}">
+      <input type="hidden" name="tab" value="views">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label" for="date_from">Дата от</label>
+          <input class="form-control" id="date_from" name="date_from" type="date" value="{{ date_from }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="date_to">Дата до</label>
+          <input class="form-control" id="date_to" name="date_to" type="date" value="{{ date_to }}">
+        </div>
+        <div class="col-md-4 d-flex gap-2">
+          <button class="btn btn-primary" type="submit">Применить</button>
+          <a class="btn btn-outline-secondary" href="{{ url_for('statistics', tab='views') }}">Сбросить</a>
+          <a class="btn btn-outline-primary" href="{{ url_for('export_view_stats', date_from=date_from, date_to=date_to) }}">Экспорт в CSV</a>
+        </div>
+      </div>
+    </form>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>№</th>
+            <th>Название книги</th>
+            <th>Количество просмотров</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in view_rows %}
+            <tr>
+              <td>{{ (view_pagination.page - 1) * view_pagination.per_page + loop.index }}</td>
+              <td>{{ row.book_title }}</td>
+              <td>{{ row.view_count }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="3" class="text-center text-secondary py-5">Нет данных за выбранный период.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {{ render_pagination(view_pagination, 'statistics', 'views_page') }}
+  {% endif %}
+{% endblock %}

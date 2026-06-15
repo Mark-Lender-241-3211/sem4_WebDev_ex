@@ -1,0 +1,16 @@
+.git
+.DS_Store
+.env
+.venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.mypy_cache
+.ruff_cache
+data
+library.sqlite3
+*.sqlite
+*.sqlite-*
+Dockerfile
+docker-compose.yml
+static/covers/[0-9]*.*

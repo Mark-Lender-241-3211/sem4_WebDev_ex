@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+library.sqlite3
+instance/
+static/covers/[0-9]*.*
+data/*
+!data/.gitkeep
+!data/covers/
+!data/covers/.gitkeep
